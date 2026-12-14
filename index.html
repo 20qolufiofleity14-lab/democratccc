@@ -130,6 +130,67 @@ select{width:100%;padding:10px;border:1px solid var(--line);background:var(--pap
 .preview th{background:var(--washi);position:sticky;top:0}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--sumi);color:#fff;padding:10px 16px;font-size:14px;display:none;z-index:20;max-width:90%}
 @media (prefers-reduced-motion:no-preference){.seal.got .stamp{transition:transform .2s}}
+
+/* ───── PC（横幅1000px以上）：左に表題とタブ、右を広く。スマホは上のまま ───── */
+.qwait,.keyhint{display:none}
+@media (min-width:1000px){
+  body{font-size:16.5px}
+  .wrap{max-width:1320px;padding:0 40px 48px 280px}
+  header.top{position:fixed;left:0;top:0;width:240px;border-bottom:0;flex-direction:column;align-items:flex-start;gap:6px;padding:28px 22px 0;z-index:11}
+  header.top h1{font-size:21px;line-height:1.45}
+  header.top .sub{font-size:12.5px}
+  .xpchip{text-align:left}
+  nav.tabs{top:0;bottom:0;right:auto;width:240px;flex-direction:column;justify-content:flex-start;padding:170px 14px 20px;background:var(--sumi);z-index:10}
+  nav.tabs button{flex:none;max-width:none;text-align:left;padding:13px 16px;font-size:17px;letter-spacing:.3em}
+  nav.tabs button.on{box-shadow:inset 3px 0 0 var(--shu);background:rgba(255,255,255,.06)}
+  nav.tabs button:hover{color:#fff}
+  header.top{background:transparent}
+  header.top h1,header.top .sub,.xpchip{color:#fff}
+  header.top .sub,.xpchip{color:#A9A398}
+  section.view{padding-top:26px}
+  h2{font-size:19px}
+  .muted{font-size:13.5px}
+  /* 稽古ホーム：左に段位と始めるボタン、右に巻・分野 */
+  #home{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto 1fr;column-gap:36px;align-items:start}
+  #home>.rankband{grid-column:1;grid-row:1;margin-top:0}
+  #home>.golist{grid-column:1;grid-row:2;margin-top:18px}
+  #home>.hpick{grid-column:2;grid-row:1/span 2;background:var(--paper);border:1px solid var(--line);padding:4px 22px 22px}
+  .hpick h2:first-child{margin-top:18px}
+  .go{padding:18px 16px}.go b{font-size:18px}.go span{font-size:13px}
+  .go:hover:not(:disabled){border-color:var(--sumi)}
+  .chip:hover:not(:disabled):not(.on){background:var(--line)}
+  /* 稽古：問題｜解説 の2列 */
+  .qgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:36px;align-items:start}
+  .qleft{position:sticky;top:20px}
+  .qleft .judge{width:100%}
+  .qright{border-left:1px solid var(--line);padding-left:36px;min-height:320px}
+  .qwait{display:flex;align-items:center;justify-content:center;min-height:300px;color:var(--nezumi);font-family:var(--mincho);letter-spacing:.12em}
+  .keyhint{display:block;font-size:12px;color:var(--nezumi);margin-top:10px}
+  .qtext{font-size:19px;line-height:1.95;padding:18px 20px}
+  .choice{font-size:16.5px;padding:14px 16px}
+  .choice:hover:not([disabled]){border-color:var(--ai)}
+  .verdict{margin-top:0;font-size:24px}
+  .exp{font-size:16.5px;line-height:1.95;padding:18px 22px}
+  .exp .src{font-size:13px}
+  .qright .acts{position:sticky;bottom:16px}
+  .done{max-width:620px;margin:0 auto}
+  /* 巻物：札を2段組みで */
+  .search{max-width:620px;font-size:16px}
+  #scrollBody{columns:2;column-gap:24px}
+  .scroll{break-inside:avoid;display:inline-block;width:100%}
+  .scroll dt,.scroll dd{font-size:15px;line-height:1.75}
+  /* 己：札を2列に */
+  #v-self.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;align-items:start}
+  #v-self.on{grid-template-rows:auto auto auto 1fr}
+  #v-self .sblk{grid-column:1}
+  #v-self .sblk:nth-child(2){grid-column:2;grid-row:1/span 4}
+  #v-self .sblk:first-child h2,#v-self .sblk:nth-child(2) h2{margin-top:0}
+  /* 書出：読みやすい幅に */
+  #v-export{max-width:820px}
+  .preview{max-height:460px}
+  .toast{bottom:28px;left:calc(50% + 120px)}
+}
+@media (hover:none){.keyhint{display:none!important}}
 </style>
 </head>
 <body>
@@ -157,10 +218,12 @@ select{width:100%;padding:10px;border:1px solid var(--line);background:var(--pap
           </div>
         </div>
       </div>
+      <div class="hpick">
       <h2>巻</h2>
       <div class="chips" id="volchips"></div>
       <h2>分野</h2>
       <div class="chips" id="catchips"></div>
+      </div>
       <div class="golist" id="golist"></div>
     </div>
     <div id="drill"></div>
@@ -174,25 +237,25 @@ select{width:100%;padding:10px;border:1px solid var(--line);background:var(--pap
 
   <!-- 己 -->
   <section class="view" id="v-self">
-    <h2>日ごとの稽古量（14日）</h2>
-    <div class="chart" id="chart14"></div>
-    <h2>分野の落款</h2>
+    <div class="sblk"><h2>日ごとの稽古量（14日）</h2>
+    <div class="chart" id="chart14"></div></div>
+    <div class="sblk"><h2>分野の落款</h2>
     <p class="muted">その分野のすべての問に手をつけ、正答率80%以上で朱が入ります。</p>
-    <div class="seals" id="seals"></div>
-    <h2>取り違えの記録</h2>
+    <div class="seals" id="seals"></div></div>
+    <div class="sblk"><h2>取り違えの記録</h2>
     <p class="muted">選んだ誤答そのものを数えています。同じ取り違えを繰り返している問が上に来ます。</p>
-    <ul class="wlist" id="wrongs"></ul>
-    <h2>過去問の反映状況</h2>
+    <ul class="wlist" id="wrongs"></ul></div>
+    <div class="sblk"><h2>過去問の反映状況</h2>
     <ul class="vols" id="pastsum"></ul>
     <h2>巻の目録</h2>
-    <ul class="vols" id="vollist"></ul>
-    <h2>記録の保管</h2>
+    <ul class="vols" id="vollist"></ul></div>
+    <div class="sblk"><h2>記録の保管</h2>
     <p class="muted">記録はこの端末のブラウザに保存されています。機種変更や別の端末に移すときは書き出してください。</p>
     <div class="acts">
       <button class="act sub" id="bkOut">記録を書き出す</button>
       <button class="act sub" id="bkIn">記録を読み込む</button>
     </div>
-    <input type="file" id="bkFile" accept="application/json,.json" hidden>
+    <input type="file" id="bkFile" accept="application/json,.json" hidden></div>
   </section>
 
   <!-- 書出 -->
@@ -4714,9 +4777,9 @@ function showQ(){
   const LT='abcde';
   let h='<div class="qhead"><span>'+(SES.i+1)+' / '+SES.list.length+'　巻の'+VBY[q.bk].no+'・'+esc(q.c)+'</span><button class="quit" id="quit">やめる</button></div>';
   h+='<div class="tags">'+(q.f?'<span class="tag hin">頻出 '+q.yr+'回</span>':(q.y.length?'<span class="tag yr">過去問</span>':''))+(card(q.id)?'':'<span class="tag">初見</span>')+(q.n?'<span class="tag">数値更新あり</span>':'')+'</div>';
-  h+='<div class="qtext">'+esc(q.q)+(multi?'<span class="multi">'+q.a.length+'つ選んでから「判定」</span>':'')+'</div><div id="choices">';
+  h+='<div class="qgrid"><div class="qleft"><div class="qtext">'+esc(q.q)+(multi?'<span class="multi">'+q.a.length+'つ選んでから「判定」</span>':'')+'</div><div id="choices">';
   order.forEach((oi,k)=>{h+='<button class="choice" data-oi="'+oi+'"><span class="lt">'+LT[k]+'</span><span>'+esc(q.o[oi])+'</span></button>'});
-  h+='</div>'+(multi?'<button class="act judge" id="judgeBtn" disabled>判定</button>':'')+'<div id="after"></div>';
+  h+='</div>'+(multi?'<button class="act judge" id="judgeBtn" disabled>判定</button>':'')+'<p class="keyhint">キー操作：a〜e（1〜5）で選ぶ／Enter で判定・次へ／Esc でやめる</p></div><div class="qright" id="after"><div class="qwait">選ぶと、ここに解説が出ます</div></div></div>';
   $('drill').innerHTML=h;
   $('quit').onclick=endSes;
   document.querySelectorAll('#choices .choice').forEach(b=>b.onclick=()=>{
@@ -4752,7 +4815,7 @@ function judge(){
   if($('luck'))$('luck').onclick=()=>{const c=card(q.id);c.box=SES.prev.box;c.due=addDays(today(),1);c.last='d';S.xp-=SES.prev.xp;SES.xp-=SES.prev.xp;SES.ok--;save();
     $('luck').disabled=true;$('luck').textContent='△で記録しました'};
   $('next').onclick=()=>{SES.i++;if(SES.i<SES.list.length){showQ();window.scrollTo(0,0)}else finish()};
-  $('after').scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(!window.matchMedia('(min-width:1000px)').matches)$('after').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function finish(){
   const n=SES.list.length;
@@ -4866,5 +4929,18 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 </script>
 <!-- ▲ ここまで ▲ -->
 
+<script>
+/* PC向けキー操作：a〜e／1〜5で選ぶ、Enterで判定・次へ、Escでやめる（スマホには影響なし） */
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=e.target;if(t&&t.tagName==='BUTTON'&&e.key==='Enter')return;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  const d=document.getElementById('drill');if(!d||d.style.display!=='block'||!document.getElementById('v-drill').classList.contains('on'))return;
+  const k=e.key.toLowerCase();let idx='abcde'.indexOf(k);if(idx<0&&/^[1-5]$/.test(k))idx=+k-1;
+  if(idx>=0&&k.length===1){const b=d.querySelectorAll('#choices .choice')[idx];if(b&&!b.disabled){e.preventDefault();b.click()}return}
+  if(k==='enter'){const j=document.getElementById('judgeBtn');if(j&&!j.disabled){e.preventDefault();j.click();return}
+    const n=document.getElementById('next')||document.getElementById('back');if(n){e.preventDefault();n.click()}return}
+  if(k==='escape'){const q=document.getElementById('quit');if(q){e.preventDefault();q.click()}}
+});
+</script>
 </body>
 </html>
